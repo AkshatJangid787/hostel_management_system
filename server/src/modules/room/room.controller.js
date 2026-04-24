@@ -28,7 +28,10 @@ const createRoom = async (req, res) => {
 
 const getAllRooms = async (req, res) => {
     try {
-        const rooms = await Room.find().populate('occupants', 'firstName lastName enrollmentNo');
+        const rooms = await Room.find().populate({
+            path: 'occupants',
+            populate: { path: 'user', select: 'email' }
+        });
         
         res.status(200).json({
             success: true,

@@ -17,6 +17,11 @@ const createComplaint = async (req, res) => {
             description
         });
 
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('complaintUpdate', complaint);
+        }
+
         res.status(201).json({ success: true, message: "Complaint registered", data: complaint });
     } catch (error) {
         res.status(500).json({ message: "Server Error", error: error.message });
@@ -42,8 +47,10 @@ const getAllComplaints = async (req, res) => {
         const complaints = await Complaint.find()
             .populate({
                 path: 'student',
-                select: 'firstName lastName room',
-                populate: { path: 'room', select: 'roomNumber' }
+                populate: [
+                    { path: 'room', select: 'roomNumber block' },
+                    { path: 'user', select: 'email' }
+                ]
             })
             .sort({ createdAt: -1 });
 
@@ -65,6 +72,11 @@ const updateComplaintStatus = async (req, res) => {
         );
 
         if (!complaint) return res.status(404).json({ message: "Complaint not found" });
+
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('complaintUpdate', complaint);
+        }
 
         res.status(200).json({ success: true, message: "Status updated", data: complaint });
     } catch (error) {
